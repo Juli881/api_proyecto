@@ -113,6 +113,13 @@ $method = $_SERVER['REQUEST_METHOD'];
 switch (true) {
 
     /* ==========================
+       RUTA RAÍZ
+    =========================== */
+    case $uri === '/' && $method === 'GET':
+        Response::json(["mensaje" => "API funcionando correctamente", "version" => "1.0"], 200);
+        break;
+
+    /* ==========================
        USERS
     =========================== */
 

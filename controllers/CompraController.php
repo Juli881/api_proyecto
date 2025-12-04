@@ -211,5 +211,44 @@ class CompraController {
         // Guarda el archivo PDF en la ruta indicada.
         $pdf->Output('F', $rutaPDF);
     }
+
+    // Método para listar todas las compras del usuario autenticado.
+    public function listarCompras(?string $token)
+    {
+        // Verifica que se haya enviado un token.
+        if (!$token) {
+            return Response::json(["error" => "Token no enviado"], 401);
+        }
+
+        // Se crea un objeto del modelo User para validar el token.
+        $userModel = new User();
+
+        // Busca en la base de datos al usuario correspondiente al token recibido.
+        $usuario = $userModel->findByToken($token);
+
+        // Si el token no es válido o expiró, devuelve error de autenticación.
+        if (!$usuario) {
+            return Response::json(["error" => "Token inválido"], 401);
+        }
+
+        // Se crea una instancia del modelo Compra para obtener las compras del usuario.
+        $compraModel = new Compra();
+
+        // Obtiene todas las compras del usuario autenticado.
+        $compras = $compraModel->obtenerPorUsuario($usuario['id']);
+
+        // Si no hay compras, devuelve un array vacío.
+        if (empty($compras)) {
+            return Response::json(["compras" => [], "mensaje" => "No hay compras registradas"], 200);
+        }
+
+        // Enriquece cada compra con sus detalles de productos.
+        foreach ($compras as &$compra) {
+            $compra['detalles'] = $compraModel->obtenerProductos($compra['id_compra']);
+        }
+
+        // Devuelve las compras con sus detalles en formato JSON.
+        return Response::json(["compras" => $compras], 200);
+    }
 }
 ?>
